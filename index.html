@@ -1,0 +1,937 @@
+<title>Banco FIIS · UNI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+  :root{
+    --bg:#fbfcfd; --grid:#e6ebf1; --ink:#1d2530; --muted:#5c6673;
+    --card:#ffffff; --line:#dfe3e9; --field:#f4f6f8;
+    --guinda:#8C1D2F; --guinda-deep:#701624; --on-guinda:#fff;
+    --accent-soft:#f7ecee; --accent-line:#e3c9ce;
+    --ok:#1d7a4f; --ok-soft:#e7f4ed; --bad:#b3261e; --bad-soft:#faeceb;
+    --warn:#8a5a00; --warn-soft:#f8f1e2;
+    --shadow:0 1px 2px rgba(29,37,48,.06),0 4px 14px rgba(29,37,48,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161b; --grid:#1c2027; --ink:#e8eaee; --muted:#98a1ad;
+      --card:#1b1f26; --line:#2a303a; --field:#232833;
+      --guinda:#a83d4e; --guinda-deep:#8C1D2F; --on-guinda:#fff;
+      --accent-soft:#2c1e22; --accent-line:#4a2e34;
+      --ok:#4cc38a; --ok-soft:#1b2a23; --bad:#e5726a; --bad-soft:#2e1d1c;
+      --warn:#d9a13c; --warn-soft:#2a2418;
+      --shadow:0 1px 2px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14161b; --grid:#1c2027; --ink:#e8eaee; --muted:#98a1ad;
+    --card:#1b1f26; --line:#2a303a; --field:#232833;
+    --guinda:#a83d4e; --guinda-deep:#8C1D2F; --on-guinda:#fff;
+    --accent-soft:#2c1e22; --accent-line:#4a2e34;
+    --ok:#4cc38a; --ok-soft:#1b2a23; --bad:#e5726a; --bad-soft:#2e1d1c;
+    --warn:#d9a13c; --warn-soft:#2a2418;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.3);
+  }
+  :root[data-theme="light"]{
+    --bg:#fbfcfd; --grid:#e6ebf1; --ink:#1d2530; --muted:#5c6673;
+    --card:#ffffff; --line:#dfe3e9; --field:#f4f6f8;
+    --guinda:#8C1D2F; --guinda-deep:#701624; --on-guinda:#fff;
+    --accent-soft:#f7ecee; --accent-line:#e3c9ce;
+    --ok:#1d7a4f; --ok-soft:#e7f4ed; --bad:#b3261e; --bad-soft:#faeceb;
+    --warn:#8a5a00; --warn-soft:#f8f1e2;
+    --shadow:0 1px 2px rgba(29,37,48,.06),0 4px 14px rgba(29,37,48,.05);
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:26px 26px;
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace}
+
+  .app{
+    max-width:480px;margin:0 auto;min-height:100dvh;
+    display:flex;flex-direction:column;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(1px);
+  }
+  @media (min-width:520px){
+    .app{border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  }
+
+  /* ---------- header ---------- */
+  header.top{
+    background:linear-gradient(160deg,var(--guinda),var(--guinda-deep));
+    color:var(--on-guinda);
+    padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow{
+    font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+    opacity:.85;margin:0 0 2px;
+  }
+  header.top h1{font-size:1.05rem;margin:0;font-weight:700;letter-spacing:-.01em}
+  .back-btn{
+    background:rgba(255,255,255,.14);border:none;color:inherit;
+    width:34px;height:34px;border-radius:50%;flex:none;
+    display:none;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .back-btn svg{width:18px;height:18px}
+  .app[data-screen="curso"] .back-btn{display:flex}
+
+  main{flex:1;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* ---------- cards & generic ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    box-shadow:var(--shadow);
+  }
+  .section-label{
+    font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);margin:20px 2px 8px;font-weight:600;
+  }
+  .section-label:first-child{margin-top:2px}
+
+  /* ---------- search ---------- */
+  .search{
+    display:flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;box-shadow:var(--shadow);
+  }
+  .search svg{width:16px;height:16px;color:var(--muted);flex:none}
+  .search input{
+    border:none;outline:none;background:transparent;color:var(--ink);
+    font:inherit;width:100%;
+  }
+  .search input::placeholder{color:var(--muted)}
+
+  /* ---------- course list ---------- */
+  .curso-item{
+    display:flex;align-items:center;gap:12px;width:100%;
+    padding:13px 14px;margin-bottom:8px;cursor:pointer;text-align:left;
+    color:var(--ink);font:inherit;
+  }
+  .curso-item:active{transform:scale(.985)}
+  .curso-code{
+    font-size:.7rem;font-weight:600;color:var(--guinda);
+    background:var(--accent-soft);border:1px solid var(--accent-line);
+    border-radius:6px;padding:4px 7px;flex:none;
+  }
+  .curso-nombre{font-weight:600;font-size:.95rem}
+  .curso-meta{font-size:.76rem;color:var(--muted);margin-top:2px}
+  .curso-count{
+    margin-left:auto;flex:none;font-size:.72rem;color:var(--muted);
+    display:flex;align-items:center;gap:6px;
+  }
+  .chev{width:14px;height:14px;color:var(--muted)}
+
+  /* ---------- curso detail ---------- */
+  .curso-head{padding:16px;margin-bottom:14px}
+  .curso-head h2{margin:0 0 4px;font-size:1.2rem;letter-spacing:-.01em}
+  .curso-head .sub{font-size:.8rem;color:var(--muted)}
+  .doc-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .doc-tag{
+    font-size:.72rem;padding:3px 9px;border-radius:99px;
+    background:var(--field);border:1px solid var(--line);color:var(--muted);
+  }
+
+  .seg{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+    background:var(--field);border:1px solid var(--line);
+    border-radius:10px;padding:4px;margin-bottom:14px;
+  }
+  .seg button{
+    border:none;background:transparent;color:var(--muted);
+    font:inherit;font-size:.82rem;font-weight:600;
+    padding:8px 4px;border-radius:7px;cursor:pointer;
+  }
+  .seg button.active{background:var(--guinda);color:var(--on-guinda)}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{
+    font:inherit;font-size:.78rem;padding:6px 12px;border-radius:99px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    cursor:pointer;
+  }
+  .chip.active{
+    background:var(--accent-soft);border-color:var(--guinda);
+    color:var(--guinda);font-weight:600;
+  }
+  .shared-note{
+    display:flex;gap:8px;align-items:flex-start;
+    font-size:.78rem;color:var(--muted);
+    background:var(--field);border:1px dashed var(--line);border-radius:8px;
+    padding:9px 11px;margin-bottom:12px;line-height:1.4;
+  }
+  .shared-note svg{width:14px;height:14px;flex:none;margin-top:1px}
+
+  .exam-group{margin-bottom:16px}
+  .exam-group h3{
+    font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);margin:0 2px 6px;
+  }
+  .exam-row{
+    display:flex;align-items:center;gap:11px;width:100%;
+    padding:11px 12px;margin-bottom:6px;cursor:pointer;text-align:left;
+    color:var(--ink);font:inherit;position:relative;
+  }
+  .exam-row:active{transform:scale(.99)}
+  .exam-badge{
+    font-size:.72rem;font-weight:700;flex:none;min-width:38px;text-align:center;
+    padding:5px 6px;border-radius:6px;
+    background:var(--accent-soft);color:var(--guinda);border:1px solid var(--accent-line);
+  }
+  .exam-badge.shared{background:var(--field);color:var(--muted);border-color:var(--line)}
+  .exam-periodo{font-weight:600;font-size:.88rem}
+  .exam-doc{font-size:.75rem;color:var(--muted);margin-top:1px}
+  .exam-flags{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+  .flag-sol{
+    font-size:.66rem;font-weight:600;color:var(--ok);
+    background:var(--ok-soft);border-radius:5px;padding:3px 6px;
+  }
+  .flag-pdf{font-size:.66rem;color:var(--muted)}
+  .del-btn{
+    border:none;background:var(--field);color:var(--muted);cursor:pointer;
+    width:22px;height:22px;border-radius:50%;font-size:.8rem;line-height:1;flex:none;
+  }
+  .empty{
+    text-align:center;color:var(--muted);font-size:.82rem;
+    padding:26px 14px;border:1px dashed var(--line);border-radius:10px;
+    line-height:1.5;
+  }
+
+  .add-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    margin-top:6px;padding:11px;border-radius:10px;cursor:pointer;
+    border:1px dashed var(--guinda);background:transparent;
+    color:var(--guinda);font:inherit;font-size:.84rem;font-weight:600;
+  }
+
+  /* ---------- calculadora ---------- */
+  .calc-select{
+    width:100%;font:inherit;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:11px 12px;box-shadow:var(--shadow);
+  }
+  .grade-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .grade-cell label{
+    display:block;font-size:.64rem;font-weight:700;letter-spacing:.06em;
+    color:var(--muted);text-align:center;margin-bottom:4px;
+  }
+  .grade-cell input{
+    width:100%;text-align:center;font-size:1rem;padding:9px 2px;
+    border:1px solid var(--line);border-radius:8px;color:var(--ink);
+    background:var(--card);outline:none;
+  }
+  .grade-cell input:focus{border-color:var(--guinda)}
+  .grade-cell input.dropped{
+    text-decoration:line-through;color:var(--muted);background:var(--field);
+  }
+  .grade-grid.two{grid-template-columns:repeat(2,1fr)}
+  .calc-opts{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 13px;margin-top:10px;font-size:.82rem;
+  }
+  .calc-opts label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .opt-col{display:flex;flex-direction:column;gap:9px}
+  .calc-opts input[type="checkbox"]{accent-color:var(--guinda);width:16px;height:16px}
+  .target-wrap{display:flex;align-items:center;gap:6px}
+  .target-wrap input{
+    width:52px;text-align:center;font:inherit;padding:6px 4px;
+    border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);
+  }
+
+  .result{
+    margin-top:14px;padding:16px;border-radius:12px;
+    border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);
+  }
+  .result[data-tone="ok"]{border-color:var(--ok);background:var(--ok-soft)}
+  .result[data-tone="bad"]{border-color:var(--bad);background:var(--bad-soft)}
+  .result[data-tone="warn"]{border-color:var(--warn);background:var(--warn-soft)}
+  .result .big{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
+  .result[data-tone="ok"] .big{color:var(--ok)}
+  .result[data-tone="bad"] .big{color:var(--bad)}
+  .result[data-tone="warn"] .big{color:var(--warn)}
+  .result p{margin:0;font-size:.84rem;line-height:1.5}
+  .result .fine{font-size:.72rem;color:var(--muted);margin-top:8px}
+  .range-bar{
+    display:flex;justify-content:space-between;gap:10px;margin-top:12px;
+    font-size:.74rem;color:var(--muted);
+  }
+  .range-bar b{color:var(--ink)}
+
+  /* ---------- bottom nav ---------- */
+  nav.tabs{
+    position:fixed;bottom:0;left:0;right:0;z-index:30;
+    display:flex;justify-content:center;
+    background:color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav.tabs .inner{display:flex;width:100%;max-width:480px}
+  nav.tabs button{
+    flex:1;border:none;background:transparent;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:9px 0 7px;color:var(--muted);font:inherit;font-size:.68rem;font-weight:600;
+  }
+  nav.tabs button.active{color:var(--guinda)}
+  nav.tabs svg{width:21px;height:21px}
+
+  /* ---------- dialog ---------- */
+  dialog{
+    border:none;border-radius:14px;padding:0;max-width:340px;width:calc(100% - 40px);
+    background:var(--card);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.3);
+  }
+  dialog::backdrop{background:rgba(10,10,14,.45)}
+  .dlg-body{padding:18px}
+  .dlg-body h3{margin:0 0 14px;font-size:1rem}
+  .dlg-body .frow{margin-bottom:11px}
+  .dlg-body label{display:block;font-size:.72rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .dlg-body input,.dlg-body select{
+    width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);
+    border-radius:8px;background:var(--field);color:var(--ink);outline:none;
+  }
+  .dlg-body input:focus,.dlg-body select:focus{border-color:var(--guinda)}
+  .dlg-check{display:flex;align-items:center;gap:8px;font-size:.8rem;margin:4px 0 2px}
+  .dlg-check input{width:auto;accent-color:var(--guinda)}
+  .dlg-actions{display:flex;gap:8px;margin-top:16px}
+  .dlg-actions button{
+    flex:1;font:inherit;font-size:.85rem;font-weight:600;padding:10px;
+    border-radius:9px;cursor:pointer;border:1px solid var(--line);
+    background:var(--field);color:var(--ink);
+  }
+  .dlg-actions button.primary{background:var(--guinda);border-color:var(--guinda);color:var(--on-guinda)}
+
+  .toast{
+    position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;
+    transform:translateX(-50%);z-index:40;
+    background:var(--ink);color:var(--bg);font-size:.8rem;
+    padding:9px 16px;border-radius:99px;white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .toast.show{opacity:1}
+
+  button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{
+    outline:2px solid var(--guinda);outline-offset:2px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+
+<div class="app" data-screen="cursos" id="app">
+  <header class="top">
+    <button class="back-btn" id="backBtn" aria-label="Volver">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div>
+      <p class="eyebrow">FIIS · Universidad Nacional de Ingeniería</p>
+      <h1 id="headerTitle">Banco de Exámenes</h1>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ CURSOS ============ -->
+    <section class="screen active" id="screen-cursos">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Buscar curso o código…" autocomplete="off">
+      </div>
+      <div id="cursoList"></div>
+    </section>
+
+    <!-- ============ CURSO DETALLE ============ -->
+    <section class="screen" id="screen-curso">
+      <div class="card curso-head" id="cursoHead"></div>
+      <div class="seg" id="tipoSeg" role="tablist">
+        <button data-tab="pc" class="active" role="tab">Prácticas</button>
+        <button data-tab="EP" role="tab">Parcial</button>
+        <button data-tab="EF" role="tab">Final</button>
+      </div>
+      <div id="docChips" class="chips"></div>
+      <div id="sharedNote"></div>
+      <div id="examList"></div>
+      <button class="add-btn" id="addExamBtn">＋ Aportar un examen</button>
+    </section>
+
+    <!-- ============ CALCULADORA ============ -->
+    <section class="screen" id="screen-calc">
+      <p class="section-label">Curso</p>
+      <select class="calc-select" id="calcCurso"></select>
+
+      <p class="section-label" id="pcsLabel">Prácticas calificadas</p>
+      <div class="chips" id="pcCountChips" aria-label="Número de prácticas calificadas"></div>
+      <div class="card" style="padding:13px">
+        <div class="grade-grid" id="pcInputs"></div>
+      </div>
+
+      <p class="section-label">Exámenes</p>
+      <div class="card" style="padding:13px">
+        <div class="grade-grid two">
+          <div class="grade-cell">
+            <label for="inEP">Parcial (EP)</label>
+            <input id="inEP" class="mono" type="number" inputmode="decimal" min="0" max="20" step="0.1" placeholder="—">
+          </div>
+          <div class="grade-cell">
+            <label for="inEF">Final (EF)</label>
+            <input id="inEF" class="mono" type="number" inputmode="decimal" min="0" max="20" step="0.1" placeholder="—">
+          </div>
+        </div>
+      </div>
+
+      <div class="card calc-opts">
+        <div class="opt-col">
+          <label><input type="checkbox" id="dropLowest" checked> Se elimina la PC más baja</label>
+          <label><input type="checkbox" id="efDouble"> El final vale doble (EF ×2)</label>
+        </div>
+        <div class="target-wrap">
+          <span>Meta</span>
+          <input id="target" class="mono" type="number" inputmode="numeric" min="1" max="20" step="1" value="10">
+        </div>
+      </div>
+
+      <div class="result" id="resultCard" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <div class="inner">
+      <button id="tabCursos" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
+        Exámenes
+      </button>
+      <button id="tabCalc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>
+        Calculadora
+      </button>
+    </div>
+  </nav>
+</div>
+
+<dialog id="addDialog">
+  <form class="dlg-body" id="addForm" method="dialog">
+    <h3>Aportar examen</h3>
+    <div class="frow">
+      <label for="fTipo">Evaluación</label>
+      <select id="fTipo"></select>
+    </div>
+    <div class="frow" id="fDocRow">
+      <label for="fDoc">Docente</label>
+      <input id="fDoc" list="docList" placeholder="Ej. Fukuda">
+      <datalist id="docList"></datalist>
+    </div>
+    <div class="frow">
+      <label for="fPeriodo">Periodo</label>
+      <input id="fPeriodo" placeholder="2025-1" pattern="20\d\d-[123]" required>
+    </div>
+    <div class="frow">
+      <label for="fUrl">Enlace al PDF del examen (opcional)</label>
+      <input id="fUrl" type="url" placeholder="https://drive.google.com/…">
+    </div>
+    <div class="frow">
+      <label for="fUrlSol">Enlace al solucionario (opcional)</label>
+      <input id="fUrlSol" type="url" placeholder="https://drive.google.com/…">
+    </div>
+    <label class="dlg-check"><input type="checkbox" id="fSol"> El PDF del examen ya incluye el solucionario</label>
+    <div class="dlg-actions">
+      <button type="button" id="dlgCancel">Cancelar</button>
+      <button type="submit" class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =================== BANCO COMPARTIDO (Supabase) ===================
+   Para que toda la FIIS vea los mismos exámenes:
+   1. Crea un proyecto gratuito en supabase.com
+   2. Ejecuta el archivo supabase.sql en el SQL Editor del proyecto
+   3. Copia aquí la URL del proyecto y la clave pública "anon"
+   Si se dejan vacíos, la app funciona en modo local (solo tu navegador). */
+const BACKEND = {
+  url: 'https://qcczmfsuozlzknarzrui.supabase.co',
+  anonKey: 'sb_publishable_ba1HWEev6ZD5XtKA4iXTRA_da7zts0M',  /* clave pública */
+};
+const backendOn = () => !!(BACKEND.url && BACKEND.anonKey);
+const sbHeaders = () => {
+  const h = { apikey: BACKEND.anonKey };
+  /* las claves legacy (JWT "eyJ…") van también como Bearer;
+     las nuevas sb_publishable_ solo usan el header apikey */
+  if(BACKEND.anonKey.startsWith('eyJ')) h.Authorization = `Bearer ${BACKEND.anonKey}`;
+  return h;
+};
+
+let serverExams = [];
+async function loadServer(){
+  if(!backendOn()) return;
+  try{
+    const r = await fetch(
+      `${BACKEND.url}/rest/v1/examenes?select=curso,tipo,docente,periodo,url,sol_url,sol&order=periodo.desc`,
+      { headers: sbHeaders() });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    serverExams = (await r.json()).map(e=>({
+      curso:e.curso, tipo:e.tipo, docente:e.docente||undefined, periodo:e.periodo,
+      url:e.url||undefined, solUrl:e.sol_url||undefined, sol:e.sol||undefined,
+    }));
+    renderCursos(document.getElementById('searchInput').value);
+    if(state.curso && app.dataset.screen==='curso') renderCurso();
+  }catch(err){
+    toast('Sin conexión con el banco compartido');
+  }
+}
+async function pushExam(ex){
+  const r = await fetch(`${BACKEND.url}/rest/v1/examenes`, {
+    method:'POST',
+    headers:{ ...sbHeaders(), 'Content-Type':'application/json', Prefer:'return=minimal' },
+    body: JSON.stringify({
+      curso:ex.curso, tipo:ex.tipo, docente:ex.docente??null, periodo:ex.periodo,
+      url:ex.url??null, sol_url:ex.solUrl??null, sol:!!ex.sol,
+    }),
+  });
+  if(!r.ok) throw new Error('HTTP '+r.status);
+}
+
+/* =================== DATOS =================== */
+/* Datos de ejemplo — reemplázalos con los exámenes reales de la FIIS. */
+const CURSOS = [
+  { id:'qui1', codigo:'BQU01', nombre:'Química I', ciclo:1,
+    docentes:['Fukuda','Alcántara','Osorio','Chafloque','Reyes'], pcs:5 },
+  { id:'calc1', codigo:'BMA01', nombre:'Cálculo Diferencial', ciclo:1,
+    docentes:['Rojas','Medina'], pcs:4 },
+  { id:'fis1', codigo:'BFI01', nombre:'Física I', ciclo:2,
+    docentes:['Paredes','Quispe'], pcs:4 },
+  { id:'alg', codigo:'BMA03', nombre:'Álgebra Lineal', ciclo:2,
+    docentes:['Torres'], pcs:4 },
+  { id:'intro', codigo:'SI102', nombre:'Introducción a Sistemas', ciclo:1,
+    docentes:['Córdova'], pcs:4 },
+];
+
+const SEED_EXAMENES = [
+  /* --- Química I : PCs por docente --- */
+  {curso:'qui1', tipo:'PC1', docente:'Fukuda',    periodo:'2025-1', sol:true},
+  {curso:'qui1', tipo:'PC1', docente:'Alcántara', periodo:'2025-1'},
+  {curso:'qui1', tipo:'PC1', docente:'Chafloque', periodo:'2024-2'},
+  {curso:'qui1', tipo:'PC2', docente:'Fukuda',    periodo:'2025-1'},
+  {curso:'qui1', tipo:'PC2', docente:'Fukuda',    periodo:'2024-1', sol:true},
+  {curso:'qui1', tipo:'PC2', docente:'Chafloque', periodo:'2024-2'},
+  {curso:'qui1', tipo:'PC3', docente:'Alcántara', periodo:'2024-2', sol:true},
+  {curso:'qui1', tipo:'PC3', docente:'Fukuda',    periodo:'2023-2'},
+  {curso:'qui1', tipo:'PC4', docente:'Chafloque', periodo:'2024-1'},
+  {curso:'qui1', tipo:'PC4', docente:'Alcántara', periodo:'2023-2'},
+  {curso:'qui1', tipo:'PC5', docente:'Fukuda',    periodo:'2024-2'},
+  {curso:'qui1', tipo:'PC5', docente:'Alcántara', periodo:'2024-1'},
+  /* --- Química I : parcial y final (iguales para todas las secciones) --- */
+  {curso:'qui1', tipo:'EP', periodo:'2025-1'},
+  {curso:'qui1', tipo:'EP', periodo:'2024-2', sol:true},
+  {curso:'qui1', tipo:'EP', periodo:'2024-1'},
+  {curso:'qui1', tipo:'EF', periodo:'2024-2'},
+  {curso:'qui1', tipo:'EF', periodo:'2024-1', sol:true},
+  {curso:'qui1', tipo:'EF', periodo:'2023-2'},
+  /* --- otros cursos (muestra) --- */
+  {curso:'calc1', tipo:'PC1', docente:'Rojas',  periodo:'2025-1'},
+  {curso:'calc1', tipo:'PC2', docente:'Medina', periodo:'2024-2', sol:true},
+  {curso:'calc1', tipo:'EP',  periodo:'2024-2'},
+  {curso:'calc1', tipo:'EF',  periodo:'2024-2'},
+  {curso:'fis1',  tipo:'PC1', docente:'Paredes', periodo:'2024-2'},
+  {curso:'fis1',  tipo:'EP',  periodo:'2024-2', sol:true},
+  {curso:'alg',   tipo:'EP',  periodo:'2025-1'},
+];
+
+const TIPO_LABEL = {EP:'Parcial', EF:'Final'};
+const LS_KEY = 'fiis-banco-aportes';
+
+function userExams(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveUserExam(ex){
+  const arr = userExams(); ex.uid = Date.now(); arr.push(ex);
+  localStorage.setItem(LS_KEY, JSON.stringify(arr));
+}
+function deleteUserExam(uid){
+  localStorage.setItem(LS_KEY, JSON.stringify(userExams().filter(e=>e.uid!==uid)));
+}
+function allExams(){ return SEED_EXAMENES.concat(serverExams, userExams()); }
+
+/* =================== ESTADO / NAV =================== */
+const app = document.getElementById('app');
+const state = { curso:null, tab:'pc', doc:'Todos' };
+
+const screens = {
+  cursos: document.getElementById('screen-cursos'),
+  curso : document.getElementById('screen-curso'),
+  calc  : document.getElementById('screen-calc'),
+};
+function show(name){
+  Object.entries(screens).forEach(([k,el])=>el.classList.toggle('active', k===name));
+  app.dataset.screen = name;
+  document.getElementById('tabCursos').classList.toggle('active', name!=='calc');
+  document.getElementById('tabCalc').classList.toggle('active', name==='calc');
+  document.getElementById('headerTitle').textContent =
+    name==='calc' ? 'Calculadora de notas' :
+    name==='curso' ? (state.curso ? state.curso.nombre : '') : 'Banco de Exámenes';
+  window.scrollTo(0,0);
+}
+document.getElementById('tabCursos').onclick = ()=>show('cursos');
+document.getElementById('tabCalc').onclick   = ()=>{ renderCalc(); show('calc'); };
+document.getElementById('backBtn').onclick   = ()=>show('cursos');
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* =================== LISTA DE CURSOS =================== */
+function countExams(cid){ return allExams().filter(e=>e.curso===cid).length; }
+
+function renderCursos(filter=''){
+  const box = document.getElementById('cursoList');
+  const q = filter.trim().toLowerCase();
+  const match = CURSOS.filter(c =>
+    !q || c.nombre.toLowerCase().includes(q) || c.codigo.toLowerCase().includes(q));
+  const ciclos = [...new Set(match.map(c=>c.ciclo))].sort((a,b)=>a-b);
+  box.innerHTML = ciclos.map(ci => `
+    <p class="section-label">Ciclo ${ci}</p>
+    ${match.filter(c=>c.ciclo===ci).map(c=>`
+      <button class="card curso-item" data-id="${c.id}">
+        <span class="curso-code mono">${esc(c.codigo)}</span>
+        <span>
+          <div class="curso-nombre">${esc(c.nombre)}</div>
+          <div class="curso-meta">${c.pcs} PCs · ${c.docentes.length} docente${c.docentes.length>1?'s':''}</div>
+        </span>
+        <span class="curso-count">
+          ${countExams(c.id)} exám.
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </span>
+      </button>`).join('')}
+  `).join('') || `<div class="empty" style="margin-top:14px">No se encontró ningún curso con “${esc(filter)}”.</div>`;
+
+  box.querySelectorAll('.curso-item').forEach(b=>{
+    b.onclick = ()=>openCurso(b.dataset.id);
+  });
+}
+document.getElementById('searchInput').addEventListener('input', e=>renderCursos(e.target.value));
+
+/* =================== DETALLE DE CURSO =================== */
+function openCurso(id){
+  state.curso = CURSOS.find(c=>c.id===id);
+  state.tab = 'pc'; state.doc = 'Todos';
+  document.querySelectorAll('#tipoSeg button').forEach(b=>
+    b.classList.toggle('active', b.dataset.tab==='pc'));
+  renderCurso(); show('curso');
+}
+
+document.querySelectorAll('#tipoSeg button').forEach(b=>{
+  b.onclick = ()=>{
+    state.tab = b.dataset.tab;
+    document.querySelectorAll('#tipoSeg button').forEach(x=>x.classList.toggle('active', x===b));
+    renderCurso();
+  };
+});
+
+function renderCurso(){
+  const c = state.curso; if(!c) return;
+  document.getElementById('cursoHead').innerHTML = `
+    <h2>${esc(c.nombre)}</h2>
+    <div class="sub mono">${esc(c.codigo)} · Ciclo ${c.ciclo} · ${c.pcs} prácticas + parcial + final</div>
+    <div class="doc-strip">${c.docentes.map(d=>`<span class="doc-tag">${esc(d)}</span>`).join('')}</div>`;
+
+  const chipBox = document.getElementById('docChips');
+  const noteBox = document.getElementById('sharedNote');
+  const list = document.getElementById('examList');
+  const exams = allExams().filter(e=>e.curso===c.id);
+
+  if(state.tab==='pc'){
+    const docs = ['Todos', ...c.docentes];
+    chipBox.innerHTML = docs.map(d=>
+      `<button class="chip ${state.doc===d?'active':''}" data-doc="${esc(d)}">${esc(d)}</button>`).join('');
+    chipBox.querySelectorAll('.chip').forEach(ch=>{
+      ch.onclick = ()=>{ state.doc = ch.dataset.doc; renderCurso(); };
+    });
+    noteBox.innerHTML = '';
+
+    const pcs = exams.filter(e=>e.tipo.startsWith('PC') &&
+      (state.doc==='Todos' || e.docente===state.doc));
+    if(!pcs.length){
+      list.innerHTML = `<div class="empty">Aún no hay prácticas ${state.doc!=='Todos'?`de ${esc(state.doc)} `:''}en este curso.<br>¡Sé el primero en aportar una!</div>`;
+    }else{
+      const nums = [...new Set(pcs.map(e=>e.tipo))].sort();
+      list.innerHTML = nums.map(n=>`
+        <div class="exam-group">
+          <h3>Práctica ${n.slice(2)}</h3>
+          ${pcs.filter(e=>e.tipo===n)
+              .sort((a,b)=>b.periodo.localeCompare(a.periodo))
+              .map(examRow).join('')}
+        </div>`).join('');
+    }
+  }else{
+    chipBox.innerHTML = '';
+    noteBox.innerHTML = `
+      <div class="shared-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
+        <span>El examen ${TIPO_LABEL[state.tab].toLowerCase()} es único para todas las secciones del curso, sin importar el docente.</span>
+      </div>`;
+    const rows = exams.filter(e=>e.tipo===state.tab)
+      .sort((a,b)=>b.periodo.localeCompare(a.periodo));
+    list.innerHTML = rows.length
+      ? `<div class="exam-group">${rows.map(examRow).join('')}</div>`
+      : `<div class="empty">Aún no hay exámenes ${TIPO_LABEL[state.tab].toLowerCase()}es de este curso.</div>`;
+  }
+  bindExamRows();
+}
+
+function examRow(e){
+  const shared = !e.tipo.startsWith('PC');
+  const badge = shared ? TIPO_LABEL[e.tipo].slice(0,4).toUpperCase() : e.tipo;
+  return `
+    <button class="card exam-row" data-url="${e.url?esc(e.url):''}" data-solurl="${e.solUrl?esc(e.solUrl):''}" ${e.uid?`data-uid="${e.uid}"`:''}>
+      <span class="exam-badge mono ${shared?'shared':''}">${badge}</span>
+      <span>
+        <div class="exam-periodo mono">${esc(e.periodo)}</div>
+        <div class="exam-doc">${shared ? 'Todas las secciones' : 'Prof. '+esc(e.docente||'—')}</div>
+      </span>
+      <span class="exam-flags">
+        ${e.sol?`<span class="flag-sol">${e.solUrl?'solucionario ↗':'solucionario'}</span>`:''}
+        ${e.url?'<span class="flag-pdf mono">PDF ↗</span>':'<span class="flag-pdf">sin PDF</span>'}
+        ${e.uid?`<span class="del-btn" data-del="${e.uid}" role="button" aria-label="Eliminar aporte">✕</span>`:''}
+      </span>
+    </button>`;
+}
+function bindExamRows(){
+  document.querySelectorAll('.exam-row').forEach(r=>{
+    r.onclick = (ev)=>{
+      const del = ev.target.closest('[data-del]');
+      if(del){
+        deleteUserExam(+del.dataset.del); renderCurso(); toast('Aporte eliminado'); return;
+      }
+      if(ev.target.closest('.flag-sol') && r.dataset.solurl){
+        window.open(r.dataset.solurl, '_blank'); return;
+      }
+      if(r.dataset.url) window.open(r.dataset.url, '_blank');
+      else toast('Este examen aún no tiene PDF cargado');
+    };
+  });
+}
+
+/* ---------- aportar examen ---------- */
+const dlg = document.getElementById('addDialog');
+document.getElementById('addExamBtn').onclick = ()=>{
+  const c = state.curso;
+  const tipos = [...Array(c.pcs)].map((_,i)=>`PC${i+1}`).concat(['EP','EF']);
+  document.getElementById('fTipo').innerHTML =
+    tipos.map(t=>`<option value="${t}">${t.startsWith('PC')?'Práctica '+t.slice(2):TIPO_LABEL[t]}</option>`).join('');
+  document.getElementById('docList').innerHTML =
+    c.docentes.map(d=>`<option value="${esc(d)}">`).join('');
+  document.getElementById('addForm').reset();
+  syncDocRow(); dlg.showModal();
+};
+document.getElementById('fTipo').onchange = syncDocRow;
+function syncDocRow(){
+  const t = document.getElementById('fTipo').value;
+  document.getElementById('fDocRow').style.display = t.startsWith('PC') ? '' : 'none';
+}
+document.getElementById('dlgCancel').onclick = ()=>dlg.close();
+document.getElementById('addForm').onsubmit = async (ev)=>{
+  ev.preventDefault();
+  const tipo = document.getElementById('fTipo').value;
+  const solUrl = document.getElementById('fUrlSol').value.trim();
+  const ex = {
+    curso: state.curso.id, tipo,
+    periodo: document.getElementById('fPeriodo').value.trim(),
+    url: document.getElementById('fUrl').value.trim() || undefined,
+    solUrl: solUrl || undefined,
+    sol: (document.getElementById('fSol').checked || !!solUrl) || undefined,
+  };
+  if(tipo.startsWith('PC')) ex.docente = document.getElementById('fDoc').value.trim() || '—';
+  dlg.close();
+  if(backendOn()){
+    try{
+      await pushExam(ex);
+      serverExams.push(ex); renderCurso();
+      toast('¡Aporte compartido con toda la FIIS!');
+      return;
+    }catch(err){
+      toast('Sin conexión: se guardó solo en tu dispositivo');
+    }
+  }else{
+    toast('¡Gracias por tu aporte!');
+  }
+  saveUserExam(ex); renderCurso();
+};
+
+/* =================== CALCULADORA =================== */
+const calcSel = document.getElementById('calcCurso');
+const CUSTOM_COURSE = { id:'_custom', nombre:'este curso', codigo:'', pcs:4 };
+calcSel.innerHTML = CURSOS.map(c=>
+  `<option value="${c.id}">${esc(c.nombre)} (${esc(c.codigo)})</option>`).join('')
+  + `<option value="_custom">Otro curso…</option>`;
+
+function calcCourse(){
+  return CURSOS.find(c=>c.id===calcSel.value) || CUSTOM_COURSE;
+}
+
+/* nº de PCs: cada curso tiene el suyo (no siempre son 5);
+   el usuario puede corregirlo con los chips */
+let pcCountOverride = null;
+const PC_COUNT_OPTIONS = [4,5];
+function pcCount(){ return pcCountOverride ?? calcCourse().pcs; }
+
+function renderCalc(){
+  const n = pcCount();
+  const box = document.getElementById('pcInputs');
+  document.getElementById('pcsLabel').textContent =
+    `Prácticas calificadas (${n})`;
+
+  document.getElementById('pcCountChips').innerHTML = PC_COUNT_OPTIONS.map(k=>
+    `<button class="chip mono ${k===n?'active':''}" data-n="${k}">${k} PC</button>`).join('');
+  document.querySelectorAll('#pcCountChips .chip').forEach(ch=>{
+    ch.onclick = ()=>{ pcCountOverride = +ch.dataset.n; renderCalc(); };
+  });
+
+  /* conservar las notas ya escritas al cambiar la cantidad */
+  const prev = [...document.querySelectorAll('.pc-in')].map(e=>e.value);
+  box.style.gridTemplateColumns = `repeat(${Math.min(n,5)},1fr)`;
+  box.innerHTML = [...Array(n)].map((_,i)=>`
+    <div class="grade-cell">
+      <label for="pc${i+1}">PC${i+1}</label>
+      <input id="pc${i+1}" class="mono pc-in" type="number" inputmode="decimal"
+             min="0" max="20" step="0.1" placeholder="—" value="${esc(prev[i]??'')}">
+    </div>`).join('');
+  box.querySelectorAll('input').forEach(i=>i.addEventListener('input', compute));
+  compute();
+}
+calcSel.onchange = ()=>{ pcCountOverride = null; renderCalc(); };
+['inEP','inEF','dropLowest','efDouble','target'].forEach(id=>
+  document.getElementById(id).addEventListener('input', compute));
+
+function val(el){
+  const v = parseFloat(el.value);
+  return el.value.trim()!=='' && !isNaN(v) ? Math.min(20, Math.max(0, v)) : null;
+}
+
+/* promedio = (PP + EP + EF·w) / (2 + w), con w = 2 si el final vale doble.
+   PP elimina la menor PC si está activado. */
+function promedio(pcVals, ep, ef, drop, wEF){
+  let pcs = pcVals.slice();
+  if(drop && pcs.length > 1){
+    const min = Math.min(...pcs);
+    pcs.splice(pcs.indexOf(min), 1);
+  }
+  const pp = pcs.reduce((a,b)=>a+b,0) / pcs.length;
+  return (pp + ep + ef*wEF) / (2 + wEF);
+}
+
+function compute(){
+  const c = calcCourse();
+  const pcEls = [...document.querySelectorAll('.pc-in')];
+  const pcVals = pcEls.map(val);
+  const ep = val(document.getElementById('inEP'));
+  const ef = val(document.getElementById('inEF'));
+  const drop = document.getElementById('dropLowest').checked;
+  const wEF = document.getElementById('efDouble').checked ? 2 : 1;
+  const targetNota = val(document.getElementById('target')) ?? 10;
+  const threshold = targetNota - 0.5;   /* redondeo: 9.5 se convierte en 10 */
+
+  /* marcar visualmente la PC eliminada (solo si todas están llenas) */
+  pcEls.forEach(e=>e.classList.remove('dropped'));
+  if(drop && pcVals.every(v=>v!==null) && pcVals.length>1){
+    const idx = pcVals.indexOf(Math.min(...pcVals));
+    pcEls[idx].classList.add('dropped');
+  }
+
+  const pendientes = [];
+  pcVals.forEach((v,i)=>{ if(v===null) pendientes.push(`PC${i+1}`); });
+  if(ep===null) pendientes.push('el Parcial');
+  if(ef===null) pendientes.push('el Final');
+
+  const fill = x => promedio(
+    pcVals.map(v=>v===null?x:v), ep===null?x:ep, ef===null?x:ef, drop, wEF);
+  const formulaTxt = `(promedio de PCs${drop?' sin la menor':''} + EP + EF${wEF===2?'·2':''}) ÷ ${2+wEF}`;
+
+  const card = document.getElementById('resultCard');
+  const fmt = n => (Math.round(n*100)/100).toFixed(2).replace(/\.?0+$/,'');
+
+  if(pendientes.length===0){
+    const prom = fill(0);
+    const nota = Math.round(prom);
+    const ok = prom >= threshold;
+    let extra = '';
+    if(!ok && ep!==null && ef!==null){
+      /* sustitutorio: reemplaza la nota más baja entre EP y EF
+         (conservando el peso de la nota reemplazada) */
+      let pcs2 = pcVals.slice();
+      if(drop && pcs2.length>1){ pcs2.splice(pcs2.indexOf(Math.min(...pcs2)),1); }
+      const pp = pcs2.reduce((a,b)=>a+b,0)/pcs2.length;
+      const needSus = ef <= ep
+        ? (threshold*(2+wEF) - pp - ep) / wEF   /* reemplaza al final */
+        : threshold*(2+wEF) - pp - ef*wEF;      /* reemplaza al parcial */
+      extra = needSus <= 20
+        ? `<p class="fine">Sustitutorio: reemplazando tu nota más baja (${fmt(Math.min(ep,ef))}), necesitarías <b class="mono">${fmt(Math.max(0,needSus))}</b> para llegar a ${targetNota}.</p>`
+        : `<p class="fine">Ni con 20 en el sustitutorio se alcanza la meta de ${targetNota}.</p>`;
+    }
+    card.dataset.tone = ok ? 'ok' : 'bad';
+    card.innerHTML = `
+      <p class="big mono">${fmt(prom)} → ${nota}</p>
+      <p>${ok ? '¡Curso aprobado! 🎓' : 'Promedio final por debajo de la meta.'}</p>
+      ${extra}
+      <p class="fine">Fórmula: ${formulaTxt}, redondeado al entero más cercano.</p>`;
+    return;
+  }
+
+  const minProm = fill(0), maxProm = fill(20);
+  if(minProm >= threshold){
+    card.dataset.tone = 'ok';
+    card.innerHTML = `
+      <p class="big">¡Ya aseguraste el curso!</p>
+      <p>Incluso con 0 en ${listar(pendientes)}, tu promedio sería <b class="mono">${fmt(minProm)}</b> (≥ ${targetNota}).</p>`;
+    return;
+  }
+  if(maxProm < threshold){
+    card.dataset.tone = 'bad';
+    card.innerHTML = `
+      <p class="big">No alcanza 😞</p>
+      <p>Ni con 20 en ${listar(pendientes)} llegarías a ${targetNota}: tu máximo posible es <b class="mono">${fmt(maxProm)}</b>.</p>
+      <p class="fine">Considera el examen sustitutorio: reemplaza tu nota más baja entre parcial y final.</p>`;
+    return;
+  }
+  /* búsqueda binaria de la nota mínima necesaria en cada pendiente */
+  let lo=0, hi=20;
+  for(let i=0;i<40;i++){
+    const mid=(lo+hi)/2;
+    if(fill(mid) >= threshold) hi=mid; else lo=mid;
+  }
+  const need = Math.ceil(hi*10)/10;
+  card.dataset.tone = need > 14 ? 'warn' : 'ok';
+  card.innerHTML = `
+    <p class="big mono">${fmt(need)}</p>
+    <p>Necesitas en promedio <b class="mono">${fmt(need)}</b> en ${listar(pendientes)} para alcanzar <b>${targetNota}</b> en ${esc(c.nombre)}.</p>
+    <div class="range-bar">
+      <span>Con 0: <b class="mono">${fmt(minProm)}</b></span>
+      <span>Con 20: <b class="mono">${fmt(maxProm)}</b></span>
+    </div>
+    <p class="fine">Fórmula: ${formulaTxt}. Se asume redondeo al entero más cercano (${fmt(threshold)} → ${targetNota}) y misma nota en cada evaluación pendiente.</p>`;
+}
+function listar(arr){
+  return arr.length===1 ? arr[0]
+    : arr.slice(0,-1).join(', ') + ' y ' + arr[arr.length-1];
+}
+
+/* =================== INIT =================== */
+renderCursos();
+renderCalc();
+loadServer();
+</script>
